@@ -7,7 +7,8 @@
     { "src": "shots/bell.jpg", "say": "Sand that dances to notes" },
     { "src": "shots/window.jpg", "say": "Fill the window" },
     { "src": "shots/lens.jpg", "say": "One word holds three" },
-    { "src": "shots/sand.jpg", "say": "Write a law of nature" }
+    { "src": "shots/sand.jpg", "say": "Write a law of nature" },
+    { "src": "shots/brain.jpg", "say": "41 real brains, inventing" }
   ],
   "use": ["Press Begin and watch the ghost hand once.", "Make something in each of the five rooms.", "Keep the one you like, then dig up your glass."],
   "built": ["Two readers score every move: one knows only your past, the other sees everything.", "The gap between them, in bits, is the glass. Each room has its own reader: a blend of melody habits and copies for notes, a table of symmetries for windows, a word map for the lens, and a particle world sorted into 24 kinds for the law room.", "The scale of 100 comes from a computer search for the most glass each room allows, so no comparison with other people is needed."],
@@ -19,6 +20,7 @@
     { "name": "ConceptNet Numberbatch and GloVe", "why": "how words relate, packed into a 5 MB file" }
   ],
   "research": [
+    { "text": "Our own analysis of public scans: 41 people explaining something new, compared with finding a synonym. The default network showed the strongest average difference. Some of that is language, not invention.", "source": "Scientific Creativity MRI Dataset, Luchini and Beaty, OpenNeuro", "url": "https://openneuro.org/datasets/ds008055" },
     { "text": "Switching between two brain networks went with creativity but not general intelligence in 2,433 people. That suggested two readers.", "source": "Chen and colleagues, Communications Biology, 2025", "url": "https://doi.org/10.1038/s42003-025-07470-9" },
     { "text": "Music can be described by how much each note surprises and informs. The scoring is a relative of this idea.", "source": "Abdallah and Plumbley, Connection Science, 2009", "url": "https://doi.org/10.1080/09540090902733756" },
     { "text": "Good writing has been described as surprise that context explains. The closest earlier theory, applied to texts rather than people.", "source": "Zou and Xu, Calibrated Surprise, 2026", "url": "https://arxiv.org/abs/2604.26269" }
