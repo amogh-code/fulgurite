@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Fulgurite works</title>
+<meta name="description" content="The idea, the evidence and the limits behind Fulgurite, a test of creative intelligence.">
+<meta name="author" content="Amogh Sai Krishnan">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="how">
+<header>
+  <a href="./">Fulgurite</a>
+  <h1>Surprising first. Obvious after.</h1>
+</header>
+<main>
+  <section>
+    <h2>A machine reads every move twice.</h2>
+    <p>Before you move, it bets on what you’ll do. When you’re done, it looks back for a reason. Surprise it can later explain turns to glass. The rest is smoke.</p>
+    <div class="try" role="group" aria-label="Three tunes">
+      <button type="button" data-tune="same">Obvious</button><button type="button" data-tune="coin">Random</button><button type="button" data-tune="made" aria-pressed="true">Meant</button>
+    </div>
+    <div class="field"><canvas id="g"></canvas><canvas id="b"></canvas><output aria-live="polite"></output></div>
+  </section>
+
+  <section>
+    <h2>It can tell made things from shuffled ones.</h2>
+    <p>Average glass left, in bits.</p>
+    <div class="pairs">
+      <div class="pair"><i style="width:100%"></i><span>Folk tunes, 51</span><i class="no" style="width:0"></i><span>Shuffled, none</span></div>
+      <div class="pair"><i style="width:100%"></i><span>Patterns drawn by people, 21</span><i class="no" style="width:33%"></i><span>Shuffled, 7</span></div>
+      <div class="pair"><i style="width:100%"></i><span>Word puzzles with the answer, 18</span><i class="no" style="width:17%"></i><span>With a wrong answer, 3</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Why two readers? Brains seem to need two too.</h2>
+    <p>In scans of 2,433 people, switching more between a network that wanders and one that checks went with creativity, but not with general intelligence. <a href="https://doi.org/10.1038/s42003-025-07470-9">Chen and colleagues, 2025</a></p>
+    <p>That study inspired this test. It does not prove it.</p>
+  </section>
+
+  <section class="folds">
+    <details><summary>Five rooms</summary>
+    <dl>
+      <dt>Bell</dt><dd>64 notes, read by a model of 514 folk tunes and of your own habits.</dd>
+      <dt>Window</dt><dd>49 panes, checked for mirrors, turns, repeats and colour swaps.</dd>
+      <dt>Lens</dt><dd>A puzzle turned inside out: you choose the strangers, then the word that joins them. The word model finds the exact answer to 57 of 112 classic puzzles.</dd>
+      <dt>Sand</dt><dd>Nine numbers make a world. Yours is placed among 24 kinds found in 3,000 random laws.</dd>
+      <dt>Mirror</dt><dd>A double that studied your first window tries to finish the second one before you.</dd>
+    </dl>
+    </details>
+    <details><summary>What it can’t say yet</summary>
+    <p>It hasn’t been tested on a group of people, so it can’t rank you or diagnose anything. 100 is the most glass a computer search found, not a perfect person. It only sees reasons it knows how to look for: a private joke reads as smoke. English words only.</p>
+    </details>
+    <details><summary>Standing on</summary>
+    <dl>
+      <dt>Ideas</dt><dd>Predictive information in music, <a href="https://doi.org/10.1080/09540090902733756">Abdallah and Plumbley, 2009</a>. Creativity as surprise that makes sense, <a href="https://arxiv.org/abs/2604.26269">Zou and Xu, 2026</a>. Brain lesions and creativity, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11826368/">Kutsche and colleagues, 2025</a>. The loop of proposing, breaking and keeping comes from <a href="https://miyog.si">MIYOG</a>.</dd>
+      <dt>Data</dt><dd><a href="https://conceptnet.io">ConceptNet and Numberbatch</a> (CC BY-SA 4.0), <a href="https://nlp.stanford.edu/projects/glove/">GloVe</a>, <a href="https://wordnet.princeton.edu">WordNet</a>, the Nottingham tune collection. Checked against the <a href="https://github.com/fchollet/ARC-AGI">ARC puzzles</a>.</dd>
+      <dt>Built with</dt><dd>Plain JavaScript, WebGL and the Web Audio API. Nothing you make leaves your browser. <a href="https://github.com/amogh-code/fulgurite">Source code</a></dd>
+    </dl>
+    </details>
+  </section>
+  <p><a class="go" href="./">Take the test</a></p>
+</main>
+<script src="https://amogh-code.github.io/signature.js" data-ink="light" defer></script>
+<script type="module">
+import { createLineReader } from './src/engine/line.js';
+import { createLedger } from './src/stage/ledger.js';
+const field = document.querySelector('.field'), out = field.querySelector('output'), ledger = createLedger(document.getElementById('g'), document.getElementById('b'), { flash() {} });
+const reader = createLineReader(await (await fetch('data/tunes.json')).json(), 8), m = [0, 2, 4, 3, 1, 6, 5, 2];
+const TUNES = { same: Array.from({ length: 48 }, (_, i) => i % 2), coin: [3,7,0,5,5,1,6,2,7,4,0,3,6,1,1,7,2,5,0,6,4,4,7,1,3,0,5,2,6,7,3,1,5,0,2,7,4,6,0,1,3,5,7,2,0,4,6,1], made: [...m, ...m, ...m.map(v => 7 - v), ...m, ...m.map(v => 7 - v), ...m.slice().reverse()] };
+let turn = 0;
+const fit = () => ledger.resize(field.clientWidth, field.clientHeight, Math.min(2, devicePixelRatio || 1));
+addEventListener('resize', fit); fit(); ledger.edge(0.42);
+function show(name) {
+  const mine = ++turn, line = TUNES[name], { strike, smoke } = reader.read(line);
+  document.querySelectorAll('.try button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tune === name)));
+  ledger.open({ count: line.length, unit: 74, dark: true });
+  out.textContent = '';
+  line.forEach((_, i) => { setTimeout(() => mine === turn && ledger.strike(i, strike[i], null), i * 28); setTimeout(() => mine === turn && ledger.explain(i, strike[i] - smoke[i]), 1900 + i * 22); });
+  setTimeout(() => { if (mine !== turn) return; const s = strike.reduce((a, b) => a + b, 0), g = Math.max(0, s - smoke.reduce((a, b) => a + b, 0)); out.textContent = `${Math.round(s)} bits of surprise, ${Math.round(g)} of glass`; }, 3200);
+}
+document.querySelectorAll('.try button').forEach(b => { b.onclick = () => show(b.dataset.tune); });
+let last = performance.now();
+requestAnimationFrame(function tick(now) { ledger.draw(now / 1000, Math.min(0.05, (now - last) / 1000)); last = now; requestAnimationFrame(tick); });
+new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); show('made'); } }).observe(field);
+</script>
+</body>
+</html>
