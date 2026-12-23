@@ -1,6 +1,6 @@
 # Fulgurite
 
-**A test of creative intelligence. An IQ test hides a pattern and asks you to find it. This one asks you to hide one.**
+**Surprise a machine. A ten-minute test of creative intelligence: you make five things while it guesses every move, and you score by being hard to guess and still making sense.**
 
 Play it: https://amogh-code.github.io/fulgurite/
 
@@ -35,7 +35,7 @@ No build step. Serve the folder with any static server, for example `npx http-se
     node --test                     engine checks
     node tools/ceiling.mjs sand 10  search for the most glass a room allows
 
-`src/engine` scores, `src/rooms` holds the five rooms and the result, `src/stage` draws and plays.
+`src/engine` scores, `src/rooms` holds the start page, the five rooms and the result, `src/stage` draws and plays.
 
 Data sources and licences are in [CREDITS.md](CREDITS.md).
 

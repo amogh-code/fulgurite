@@ -58,19 +58,24 @@ export async function result(app, kept) {
   sound.drone(0.5);
 
   const best = rooms.reduce((a, b) => (b.mark > a.mark ? b : a)), mine = rooms.find(r => r.key === kept) || best;
+  // One plain sentence about how the glass was won or lost.
+  const up = rooms.reduce((a, r) => a + r.up, 0) / 5, down = rooms.reduce((a, r) => a + r.down, 0) / 5;
+  const plain = up + down < 0.5 ? 'It guessed most of your moves. Break your own patterns more.'
+    : down < 0.28 ? 'You were hard to guess, but it rarely found a reason. Bring your surprises back.'
+      : 'You were hard to guess, and it still made sense.';
   const taste = mine === best ? `You kept ${NAMES[kept]}. The ground agrees.` : `You kept ${NAMES[kept]}. Most of your glass is in ${NAMES[best.key]}.`;
   el.after.hidden = false;
   el.after.innerHTML = `
     <section class="dig">
       <canvas class="body" role="img" aria-label="A glass sculpture grown from your moves"></canvas>
       <div class="told"><p class="mark"><span>0</span></p>
-        <p class="of">out of 100</p>
+        <div class="words"><p class="of">out of 100</p><p class="plain">${plain}</p></div>
         <div class="acts2"><button type="button" class="go save">Save picture</button><button type="button" class="quiet again">Play again</button></div></div>
       ${ORDER.map(k => `<p class="callout">${NAMES[k]}</p>`).join('')}
     </section>
     <section class="hang"><h2>${taste}</h2><div class="wall"></div></section>
-    <section class="depths"><h2>Smoke above. Glass below.</h2><canvas class="bars" role="img"></canvas>
-      <p>100 is the most a computer search could leave. It can’t rank you against people yet.</p></section>
+    <section class="depths"><h2>Up: surprises with no reason. Down: surprises that made sense.</h2><canvas class="bars" role="img"></canvas>
+      <p>Your mark counts only what is below the line. A metronome repeats itself, a coin means nothing, and 100 is the most a computer search could find. It can’t rank you against people yet.</p></section>
     <now-you-know><p>Random is easy to make and impossible to explain.</p><p>Habit is easy to explain and never strikes.</p><p>An idea does both: a surprise, then a reason.</p></now-you-know>
     <footer><a href="how.html">How it works</a></footer>`;
   window.Amogh?.tuck(false);
@@ -85,7 +90,7 @@ export async function result(app, kept) {
   const labels = [...el.after.querySelectorAll('.callout')];
   app.fit = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight;
-    glass.resize(w, h, Math.min(app.dpr, 1.75), { near, x: app.W > 860 && app.W > app.H ? 0.2 : 0 });
+    glass.resize(w, h, Math.min(app.dpr, 1.75), { near: near * app.H / h, x: app.W > 860 && app.W > app.H ? 0.2 : 0 });
     drawBars(bars, rooms, app.dpr);
   };
   app.fit();

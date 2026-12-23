@@ -114,8 +114,9 @@ export function createSky(canvas) {
   const api = {
     now,
     scroll: 0,   // how far below the first view we have gone, in screen heights
+    quality: 1,
     resize(w, h) {
-      const s = Math.min(1, 1500 / Math.max(w, h));
+      const s = Math.min(1, 1500 / Math.max(w, h)) * api.quality;
       canvas.width = Math.round(w * s);
       canvas.height = Math.round(h * s);
       gl.viewport(0, 0, canvas.width, canvas.height);

@@ -7,6 +7,8 @@ import { lcg } from '../engine/law.js';
 
 export const N = 6;
 const K = GLASS.length, CELLS = N * N, bits = p => -Math.log2(Math.max(p, 1e-6));
+// Upright on a phone, the reflection lies foreshortened in the water so your own panes stay big.
+const SQUASH = innerHeight < 720 ? 0.3 : 0.5;
 const best = p => p.indexOf(Math.max(...p));
 
 // The double has studied the window you made in room two. It glazes the whole of this one ahead
@@ -19,7 +21,7 @@ export async function mirror(app) {
   sound.drone(0.25);
   app.room(5, 'Mirror');
   ledger.open({ count: CELLS, unit: 50, dark: false });
-  app.say('Your reflection moves first.');
+  app.say('It has already guessed.', 'Fill your side. Prove it wrong.');
 
   const board = new Array(CELLS).fill(EMPTY), double = new Array(CELLS).fill(EMPTY), order = [], strike = [], glass = [];
   const fresh = new Float32Array(CELLS), glint = new Float32Array(CELLS), turn = new Float32Array(CELLS), crack = new Float32Array(CELLS), sure = new Float32Array(CELLS);
@@ -73,12 +75,12 @@ export async function mirror(app) {
       gap = Math.max(26, W * 0.022);
       const low = H * 0.655, S = Math.floor(Math.min(low - a.y, (W * 0.63 - gap * 2) / 2));
       ui.fit(Math.round(W * 0.95 - S * 2 - gap * 2), Math.round(low - S), S);
-      Object.assign(ui.tray.style, { left: 'var(--pad)', top: '33vh', transform: '' });
+      Object.assign(ui.tray.style, { left: 'var(--pad)', top: 'calc(13vh + 11.5rem)', transform: '' });
     } else {
       gap = 9;
-      const top = a.y + 40, S = Math.floor(Math.min(W - 40, (H * 0.67 - top - gap * 2) / 2));
+      const top = a.y + 62, S = Math.floor(Math.min(W - 40, (H * 0.705 - top - gap * 2) / (1 + SQUASH)));
       ui.fit(Math.round((W - S) / 2), top, S);
-      Object.assign(ui.tray.style, { left: '50%', top: a.y - 14 + 'px', transform: 'translateX(-50%)' });
+      Object.assign(ui.tray.style, { left: '50%', top: a.y - 4 + 'px', transform: 'translateX(-50%)' });
     }
   };
   app.fit();
@@ -125,7 +127,7 @@ export function drawDouble(g, double, x, y, S, gap, wide, { sure, turn, crack, t
     g.fillStyle = s;
     if (wide) g.fillRect(x + S + gap - 0.75, y - 20, 1.5, S + 40); else g.fillRect(x - 10, y + S + gap - 0.75, S + 20, 1.5);
   }
-  if (wide) { g.translate(2 * (x + S + gap), 0); g.scale(-1, 1); } else { g.translate(0, 2 * (y + S + gap)); g.scale(1, -1); }
+  if (wide) { g.translate(2 * (x + S + gap), 0); g.scale(-1, 1); } else { g.translate(0, (y + S + gap) * (1 + SQUASH)); g.scale(1, -SQUASH); }
   const none = double.map(() => EMPTY), u = S / N;
   drawWindow(g, none, N, x, y, S, () => ({}), { dark: 0.4, lead: '#2c3d47' });
   for (let i = 0; i < CELLS; i++) {

@@ -139,7 +139,7 @@ export async function bell(app) {
   playing = true;
   limit = NOTES;
   reset(NOTES);
-  app.say('Play 64 notes.');
+  app.say('Play 64 notes.', 'The glowing bell is its guess.');
 
   await new Promise(done => {
     const play = i => {

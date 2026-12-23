@@ -12,7 +12,7 @@ export async function lens(app) {
   sound.drone(0.6);
   app.room(3, 'Lens');
   ledger.open({ count: LENSES * 3, unit: 19, dark: true, left: 0.3, right: 0.94 });
-  app.say('Add a stranger.');
+  app.say('Type an unrelated word.');
   const words = await readyWords();
   const share = (w, f) => Math.max(0, Math.min(1, (words.ahead(w, []) - words.back(w, f)) / 8));
 
@@ -35,7 +35,7 @@ export async function lens(app) {
     const { W, H } = app, a = app.region(), wide = a.wide;
     geo = wide
       ? { wide, words: [0.16, 0.48, 0.8].map(f => ({ x: W * 0.385, y: a.y + a.h * f })), lens: { x: W * 0.575, y: a.y + a.h * 0.48, long: a.h * 0.88, thick: W * 0.034 }, focus: { x: W * 0.8, y: a.y + a.h * 0.48 } }
-      : { wide, words: [0, 1, 2].map(k => ({ x: W * (0.27 + 0.23 * k), y: a.y + 32 + k * 50 })), lens: { x: W / 2, y: a.y + 208, long: W * 0.8, thick: 22 }, focus: { x: W / 2, y: a.y + 318 } };
+      : { wide, words: [0, 1, 2].map(k => ({ x: W * (0.27 + 0.23 * k), y: a.y + 24 + k * 44 })), lens: { x: W / 2, y: a.y + 176, long: W * 0.8, thick: 20 }, focus: { x: W / 2, y: a.y + 268 } };
     tags.forEach((t, k) => { const p = geo.words[k] || geo.focus; t.style.left = p.x + 'px'; t.style.top = p.y + 'px'; });
     place();
   };
@@ -76,7 +76,7 @@ export async function lens(app) {
     form.classList.remove('ready');
     form.classList.toggle('last', row === 3);
     input.placeholder = label;
-    input.setAttribute('aria-label', row === 3 ? 'One word that holds all three' : 'A word');
+    input.setAttribute('aria-label', row === 3 ? 'One word that fits all three' : 'An unrelated word');
     form.hidden = false;
     place();
     input.focus({ preventScroll: true });
@@ -115,7 +115,7 @@ export async function lens(app) {
     tags.forEach(x => { x.classList.remove('on'); x.textContent = ''; });
     show(0, opening);
     for (row = 1; row < 3; row++) {
-      app.say(row === 1 ? 'Add a stranger.' : 'And another.');
+      app.say(row === 1 ? 'Type an unrelated word.' : 'And one more.', row === 1 ? `Nothing to do with “${words.spell(opening)}”.` : 'Nothing to do with either of them.');
       const w = await prompt(words.spell(words.guess(set, chain.flatMap(c => [...c.set, c.focus]))));
       hit(words.ahead(w, set), geo.words[row]);
       set.push(w);
@@ -123,8 +123,8 @@ export async function lens(app) {
       await app.wait(420);
     }
     row = 3;
-    app.say('One word that holds all three.');
-    if (n === LENSES - 1) app.aside('End where you began, if you can.', 5200);
+    app.say('One word that fits all three.', n ? '' : 'Like “slipper” for glass, foot and Cinderella.');
+    if (n === LENSES - 1) app.aside('Bonus: link back to “glass”, where you began.', 5200);
     focus = await prompt('');
     aim = set.map(v => share(v, focus));
     show(3, focus);

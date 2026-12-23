@@ -7,20 +7,24 @@ import { glazing } from './rooms/window.js';
 import { lens, readyWords } from './rooms/lens.js';
 import { sand } from './rooms/sand.js';
 import { mirror } from './rooms/mirror.js';
+import { brief } from './rooms/brief.js';
 import { keep, result, lastRun } from './rooms/result.js';
 
 const $ = id => document.getElementById(id);
-const el = { sky: $('sky'), ground: $('ground'), room: $('room'), bolts: $('bolts'), say: $('say'), aside: $('aside'), stage: $('stage'), foot: $('foot'), where: $('where'), mute: $('mute'), after: $('after') };
+const el = { sky: $('sky'), ground: $('ground'), room: $('room'), bolts: $('bolts'), say: $('say'), aside: $('aside'), stage: $('stage'), foot: $('foot'), where: $('where'), mute: $('mute'), help: $('help'), after: $('after') };
 
 const sky = createSky(el.sky);
 const ledger = createLedger(el.ground, el.bolts, sky);
 const sound = createSound();
 const ctx = el.room.getContext('2d');
+// A phone taps back when lightning lands. Laptops and iPhones ignore this.
+const strike = ledger.strike;
+ledger.strike = (i, bits, touch) => { strike(i, bits, touch); if (bits > 2.6 && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(Math.min(24, bits * 4)); };
 
 const app = {
   sky, ledger, sound, el, ctx, W: 0, H: 0, dpr: 1, draw: null, fit: null,
   calm: matchMedia('(prefers-reduced-motion: reduce)').matches,
-  results: {},
+  results: {}, away: false,
 
   // Where a room may draw: the middle of the sky, clear of the title.
   region() {
@@ -101,13 +105,26 @@ addEventListener('pointerdown', () => { app.keyed = false; }, true);
 addEventListener('resize', resize);
 resize();
 
+// If the device can't keep up, soften the sky before anything the player touches gets slow.
+let ticks = 0, since = 0;
+function pace(now) {
+  if (document.hidden || now - last > 400 || !ticks++) { ticks = 1; since = now; return; }
+  if (ticks <= 50) return;
+  const each = (now - since) / 50;
+  ticks = 0;
+  if (each > 21 && each < 400 && sky.quality > 0.4) { sky.quality *= 0.72; sky.resize(app.W, app.H); }
+}
+
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000), t = now / 1000;
   last = now;
-  sky.draw(t, dt);
-  ledger.edge(sky.now.near);
-  ledger.draw(t, dt);
+  if (!app.away) {
+    pace(now);   // before drawing: resizing a canvas empties it
+    sky.draw(t, dt);
+    ledger.edge(sky.now.near);
+    ledger.draw(t, dt);
+  }
   if (app.draw) {
     ctx.setTransform(app.dpr, 0, 0, app.dpr, 0, 0);
     ctx.clearRect(0, 0, app.W, app.H);
@@ -123,6 +140,9 @@ el.mute.onclick = () => {
   el.mute.setAttribute('aria-pressed', String(!on));
 };
 
+let playing = '';
+el.help.onclick = () => { if (playing) brief(app, playing, { help: true }); };
+
 const ROOMS = { bell, window: glazing, lens, sand, mirror };
 
 async function run() {
@@ -132,7 +152,14 @@ async function run() {
   if (!jump) await landing(app);
   for (const [name, room] of Object.entries(ROOMS)) {
     if (jump && name !== jump && !app.results[jump]) continue;
+    if (!jump || name !== jump) app.shown = (await brief(app, name)) === 'start';
+    playing = name;
+    document.body.dataset.room = name;
+    el.help.hidden = false;
     app.results[name] = await room(app);
+    playing = '';
+    el.help.hidden = true;
+    delete document.body.dataset.room;
     app.clear();
   }
   if (Object.keys(app.results).length < 5) { location.href = './'; return; }

@@ -3,6 +3,7 @@
   "words": "Struck glass",
   "what": ["A test of creative intelligence where you hide the pattern.", "An IQ test hides a pattern and asks you to find it. This one reverses the roles. You make five things, a machine bets on each move before you make it, then looks back for your reasons. Surprise it can later explain becomes glass, and your glass grows into a sculpture nobody else has."],
   "pictures": [
+    { "src": "shots/start.jpg", "say": "Creative: surprising, and it fits" },
     { "src": "shots/result.jpg", "say": "Your moves, as glass" },
     { "src": "shots/bell.jpg", "say": "Sand that dances to notes" },
     { "src": "shots/window.jpg", "say": "Fill the window" },
@@ -10,7 +11,7 @@
     { "src": "shots/sand.jpg", "say": "Write a law of nature" },
     { "src": "shots/brain.jpg", "say": "41 real brains, inventing" }
   ],
-  "use": ["Press Begin and watch the ghost hand once.", "Make something in each of the five rooms.", "Keep the one you like, then dig up your glass."],
+  "use": ["Press Start, or scroll down to see the idea first.", "Each of the five rooms shows you how to play before it starts.", "Keep the one you like, then dig up your glass."],
   "built": ["Two readers score every move: one knows only your past, the other sees everything.", "The gap between them, in bits, is the glass. Each room has its own reader: a blend of melody habits and copies for notes, a table of symmetries for windows, a word map for the lens, and a particle world sorted into 24 kinds for the law room.", "The scale of 100 comes from a computer search for the most glass each room allows, so no comparison with other people is needed."],
   "stack": [
     { "name": "JavaScript", "why": "everything, with no framework and no build step" },

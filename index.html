@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fulgurite, a test of creative intelligence</title>
-<meta name="description" content="An IQ test hides a pattern and asks you to find it. This one asks you to hide one. Five rooms, ten minutes, no right answers. Built by Amogh Sai Krishnan.">
+<meta name="description" content="A ten-minute test of creative intelligence. Make five things while a machine guesses every move. Be hard to guess and still make sense. Built by Amogh Sai Krishnan.">
 <meta name="author" content="Amogh Sai Krishnan">
 <meta name="theme-color" content="#1b2732">
 <meta property="og:title" content="Fulgurite">
-<meta property="og:description" content="An IQ test hides a pattern and asks you to find it. This one asks you to hide one.">
+<meta property="og:description" content="Surprise a machine. A ten-minute test of creative intelligence with no right answers.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://amogh-code.github.io/fulgurite/">
 <meta property="og:image" content="https://amogh-code.github.io/fulgurite/assets/card.jpg">
@@ -26,6 +26,7 @@
 <header id="bar">
   <a class="mark" href="./">Fulgurite</a>
   <span id="where" aria-live="polite"></span>
+  <button id="help" type="button" hidden>How to play</button>
   <button id="mute" type="button" aria-pressed="false">Sound on</button>
 </header>
 
@@ -37,6 +38,7 @@
 </main>
 
 <div id="after" hidden></div>
+<p id="turn">Turn your phone upright.</p>
 <noscript><p class="noscript">Fulgurite needs JavaScript to run. <a href="how.html">Read how it works</a> instead.</p></noscript>
 <script src="https://amogh-code.github.io/signature.js" data-ink="light" defer></script>
 <script type="module" src="src/main.js"></script>

@@ -14,7 +14,7 @@ export async function glazing(app) {
   sound.drone(0.8);
   app.room(2, 'Window');
   ledger.open({ count: CELLS, unit: 50, dark: true });
-  app.say('Fill the window.');
+  app.say('Fill the window.', 'The faint tint is its guess.');
 
   const board = new Array(CELLS).fill(EMPTY), order = [], strike = [], glass = [], told = new Set();
   const fresh = new Float32Array(CELLS), glint = new Float32Array(CELLS), lean = new Float32Array(CELLS);
@@ -37,17 +37,16 @@ export async function glazing(app) {
     ledger.strike(t, s, { x: ui.x + (i % N + 0.5) * u, y: ui.y + (Math.floor(i / N) + 0.5) * u });
     bet();
     queue = order.map((_, k) => k).reverse();
-    if (t === 3) once('bet', 'The tint is its guess.', 5200);
     if (t === 20 && strike.slice(-10).reduce((a, b) => a + b, 0) < 9) once('flat', 'It knows what you’ll do.');
     if (order.length === CELLS) setTimeout(done, 1100);
     return true;
   });
   app.fit = () => {
-    const a = app.region(), low = app.H * 0.655;
-    const S = Math.floor(Math.min(a.w - (a.wide ? 0 : 6), low - a.y - (a.wide ? 0 : 66)));
-    ui.fit(Math.round(app.W / 2 - S / 2), Math.round(low - S), S);
+    const a = app.region(), low = app.H * (a.wide ? 0.655 : 0.71);
+    const S = Math.floor(Math.min(a.w - (a.wide ? 0 : 6), low - a.y - (a.wide ? 0 : 74)));
+    ui.fit(Math.round(app.W / 2 - S / 2), Math.round(a.wide ? low - S : a.y + 72), S);
     ui.tray.classList.toggle('tall', a.wide);
-    Object.assign(ui.tray.style, a.wide ? { left: ui.x + S + 44 + 'px', top: ui.y + S / 2 + 'px', transform: 'translateY(-50%)' } : { left: '50%', top: a.y - 8 + 'px', transform: 'translateX(-50%)' });
+    Object.assign(ui.tray.style, a.wide ? { left: ui.x + S + 44 + 'px', top: ui.y + S / 2 + 'px', transform: 'translateY(-50%)' } : { left: '50%', top: a.y + 'px', transform: 'translateX(-50%)' });
   };
   app.fit();
 

@@ -13,7 +13,7 @@ export async function sand(app) {
   sound.drone(0.35);
   app.room(4, 'Sand');
   ledger.open({ count: KEEPS, unit: 34, dark: false, left: 0.32, right: 0.68 });
-  app.say('Write a law of nature.');
+  app.say('Keep 8 worlds.', 'Slide right to chase, left to run away.');
 
   // The machine that reads a law, on its own thread where the browser allows it.
   let worker = null, job = 0;
@@ -56,8 +56,8 @@ export async function sand(app) {
     if (old) tray.law.set(law);
     scale = Math.sqrt(W * h / count) / 7;
     map = a.wide ? { x: W - W * 0.05 - 214, y: H * 0.15, s: 196 } : { x: W - 138, y: 142, s: 106 };
-    Object.assign(desk.style, a.wide ? { left: 'var(--pad)', top: '27vh', width: 'min(21vw, 292px)' } : { left: '20px', top: '118px', width: W - 206 + 'px' });
-    Object.assign(acts.style, a.wide ? { left: 'var(--pad)', top: 'calc(27vh + 182px)' } : { left: '20px', top: '294px' });
+    Object.assign(desk.style, a.wide ? { left: 'var(--pad)', top: 'calc(13vh + 11.5rem)', width: 'min(21vw, 292px)' } : { left: '16px', top: H * app.sky.now.near - 166 + 'px', width: W - 32 + 'px' });
+    Object.assign(acts.style, a.wide ? { left: 'var(--pad)', top: 'calc(13vh + 11.5rem + 182px)' } : { left: 'auto', right: '18px', top: 'auto', bottom: 'calc(14px + env(safe-area-inset-bottom))' });
   };
   app.fit();
 
@@ -118,7 +118,7 @@ export async function sand(app) {
     sound.thunder(s / 7);
     sound.note([293.66, 440, 587.33][t % 3], { loud: 0.3 });
     seen.forEach((_, k) => ledger.explain(k, strike[k] - bits(atlas.back(seen, k)[seen[k]])));
-    app.say(`${KEEPS - seen.length || 'None'} left.`);
+    app.say(seen.length < KEEPS ? `${KEEPS - seen.length} to go.` : 'All kept.', seen.length < 3 ? 'Now make one that behaves differently.' : '');
     busy = false;
     if (seen.length === KEEPS) { full = true; setTimeout(done, 1300); }
   });
@@ -159,12 +159,18 @@ export async function sand(app) {
 // Mist on the left, so the controls stay readable in front of a busy sky.
 function fog(g, app) {
   const { W, H } = app, wide = W > 860 && W > H, [r, gg, b] = app.sky.now.mid.map(v => Math.round(v * 255));
-  const s = wide ? g.createLinearGradient(0, 0, W * 0.34, 0) : g.createLinearGradient(0, 0, 0, 380);
+  const s = wide ? g.createLinearGradient(0, 0, W * 0.34, 0) : g.createLinearGradient(0, 0, 0, 190);
   s.addColorStop(0, `rgba(${r},${gg},${b},.94)`);
   s.addColorStop(0.62, `rgba(${r},${gg},${b},.8)`);
   s.addColorStop(1, `rgba(${r},${gg},${b},0)`);
   g.fillStyle = s;
-  g.fillRect(0, 0, wide ? W * 0.34 : W, wide ? app.sky.now.far * H : 380);
+  g.fillRect(0, 0, wide ? W * 0.34 : W, wide ? app.sky.now.far * H : 190);
+  if (!wide) return;
+  const bar = g.createLinearGradient(0, 0, 0, 74);
+  bar.addColorStop(0.4, `rgba(${r},${gg},${b},.9)`);
+  bar.addColorStop(1, `rgba(${r},${gg},${b},0)`);
+  g.fillStyle = bar;
+  g.fillRect(W * 0.6, 0, W * 0.4, 74);
 }
 
 export function drawGrains(g, tray, scale, alpha = 1, colours = GRAIN) {
