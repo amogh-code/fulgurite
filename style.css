@@ -157,6 +157,7 @@ body.result #bar { position: absolute; }
   .of { margin-top: 10px; font-size: 18px; }
   .acts2 { margin-top: 18px; }
   #foot.up { top: 56px; left: auto; }
+  #ui:has(#foot.up) #aside { top: 112px; color: inherit; }
   body.landing #say { top: 13vh; }
   body.landing #say h1 { font-size: 20vw; }
 }
@@ -201,3 +202,6 @@ body.how { overflow: auto; height: auto; --ink: #eff4f4; background: #101c23; }
 now-you-know { padding: 16vh var(--pad) 0; }
 now-you-know > p { font-size: clamp(20px, 2vw, 28px); font-weight: 300; }
 #after h2, now-you-know h2 { margin-bottom: 4vh; }
+.how .scan { height: min(74vh, 640px, 112vw); margin: 10px calc(-1 * var(--pad)) 0; background: radial-gradient(closest-side, rgba(150, 214, 208, .2), transparent); }
+.how .scan canvas { width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+.how .scan-say { margin-inline: auto; text-align: center; }

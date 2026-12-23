@@ -9,3 +9,7 @@ The code is under the MIT licence. The data files have their own terms.
 - `assets/fonts/geologica.woff2`: Geologica, by the Geologica Project Authors, SIL Open Font License 1.1.
 
 Used for checking only, not included: ARC-AGI (François Chollet, Apache 2.0) and published remote associate puzzles.
+
+## Brain scans
+
+`data/brain.bin` is a group map computed for this project from the Scientific Creativity MRI Dataset (Luchini and Beaty, [OpenNeuro ds008055](https://openneuro.org/datasets/ds008055), CC0). It holds one averaged number per point and no individual scans. Regions: Schaefer 2018, 400 parcels, 7 networks. Surface: fsaverage5 from FreeSurfer.

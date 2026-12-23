@@ -35,12 +35,18 @@
   </section>
 
   <section>
-    <h2>Why two readers? Brains seem to need two too.</h2>
-    <p>In scans of 2,433 people, switching more between a network that wanders and one that checks went with creativity, but not with general intelligence. <a href="https://doi.org/10.1038/s42003-025-07470-9">Chen and colleagues, 2025</a></p>
-    <p>That study inspired this test. It does not prove it.</p>
+    <h2>Where inventing glows.</h2>
+    <div class="scan"><canvas id="brain" role="img" aria-label="A glass brain glowing mostly along the default network: the middle of the front, the middle of the back, and the sides"></canvas></div>
+    <p class="scan-say">Real scans of <span class="people">23</span> people. The glow marks where the brain was more active inventing an explanation than finding a synonym.</p>
   </section>
 
   <section class="folds">
+    <details><summary>What the scans say</summary>
+    <p>We averaged public scans of <span class="people">23</span> people, leaving out <span class="left-out">6</span> who moved too much. Of 400 brain regions, <span class="up">164</span> were reliably more active while inventing and <span class="down">13</span> less. The largest share is in the default network, the one that is busy when the mind wanders: <span class="dn">56</span> of its 91 regions glow. Two halves of the group, analysed apart, gave similar maps (correlation <span class="half">0.79</span>).</p>
+    <p>The scientists who made the scans used a different method and also found a hub of the default network, <a href="https://doi.org/10.1037/aca0000603">Beaty and colleagues</a>. In a separate study of 2,433 people, switching between that network and the one that keeps you on task went with creativity, but not with general intelligence, <a href="https://doi.org/10.1038/s42003-025-07470-9">Chen and colleagues, 2025</a>. That suggested the two readers here: one that runs ahead, one that looks back.</p>
+    <p>Limits: an explanation takes a sentence to plan and a synonym takes one word, so some of the glow is language, not invention. These people never played Fulgurite. The scans inspired the test; they do not prove it.</p>
+    <p>Scans: <a href="https://openneuro.org/datasets/ds008055">Scientific Creativity MRI Dataset</a>, Luchini and Beaty, CC0.</p>
+    </details>
     <details><summary>Five rooms</summary>
     <dl>
       <dt>Bell</dt><dd>64 notes, read by a model of 514 folk tunes and of your own habits.</dd>
@@ -82,6 +88,25 @@ function show(name) {
   setTimeout(() => { if (mine !== turn) return; const s = strike.reduce((a, b) => a + b, 0), g = Math.max(0, s - smoke.reduce((a, b) => a + b, 0)); out.textContent = `${Math.round(s)} bits of surprise, ${Math.round(g)} of glass`; }, 3200);
 }
 document.querySelectorAll('.try button').forEach(b => { b.onclick = () => show(b.dataset.tune); });
+import { createBrain } from './src/stage/brain.js';
+const stage = document.getElementById('brain'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+new IntersectionObserver(async (e, o) => {
+  if (!e[0].isIntersecting) return;
+  o.disconnect();
+  const brain = await createBrain(stage);
+  if (!brain) return;
+  let yaw = -0.9, tilt = 0.35, spin = 0.25, glow = calm ? 1 : 0, grip = null, seen = true, before = performance.now();
+  new IntersectionObserver(v => { seen = v[0].isIntersecting; }).observe(stage);
+  stage.addEventListener('pointerdown', v => { grip = [v.clientX, v.clientY]; stage.setPointerCapture(v.pointerId); });
+  stage.addEventListener('pointermove', v => { if (!grip) return; yaw += (v.clientX - grip[0]) * 0.008; tilt = Math.max(-1, Math.min(1.4, tilt + (v.clientY - grip[1]) * 0.006)); grip = [v.clientX, v.clientY]; });
+  for (const k of ['pointerup', 'pointercancel']) stage.addEventListener(k, () => { grip = null; });
+  requestAnimationFrame(function turn(now) {
+    const dt = Math.min(0.05, (now - before) / 1000);
+    before = now;
+    if (seen) { glow = Math.min(1, glow + dt * 0.5); if (!grip && !calm) yaw += spin * dt; brain.draw(stage.clientWidth, stage.clientHeight, Math.min(2, devicePixelRatio || 1), yaw, tilt, glow); }
+    requestAnimationFrame(turn);
+  });
+}, { rootMargin: '300px' }).observe(stage);
 let last = performance.now();
 requestAnimationFrame(function tick(now) { ledger.draw(now / 1000, Math.min(0.05, (now - last) / 1000)); last = now; requestAnimationFrame(tick); });
 new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); show('made'); } }).observe(field);
